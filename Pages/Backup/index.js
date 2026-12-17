@@ -14,7 +14,7 @@ document
 
       organizer.setReadFilePath(filePath);
     } catch (err) {
-      alert("Failed to load backup data.");
+      alert(`Failed to open file dialog: ${err.message}`);
     }
   });
 
@@ -35,8 +35,7 @@ document
       organizer.setData(data);
     } catch (err) {
       document.getElementById("fetch-data-msg").innerText =
-        err +
-        "\nCheck the given path and make sure provided file is not corrupted.";
+        `${err.message}\nCheck the given path and make sure provided file is not corrupted.`;
     }
   });
 
@@ -60,6 +59,6 @@ document
       document.getElementById("message").innerText =
         `Backup file has been downloaded to ${filePath}`;
     } catch (err) {
-      alert("Failed to save backup data.");
+      alert(`Failed to save backup data: ${err.message}`);
     }
   });

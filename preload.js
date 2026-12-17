@@ -15,5 +15,6 @@ contextBridge.exposeInMainWorld("restoreAPI", {
   openFolderDialog: () => ipcRenderer.invoke("open-folder-dialog"),
   downloadBeatmapset: (id, savePath) =>
     ipcRenderer.invoke("download-beatmapset", id, savePath),
+  checkMirrorStatus: () => ipcRenderer.invoke("check-mirror-status"),
   getRateLimits: () => ipcRenderer.invoke("get-rate-limits"),
 });

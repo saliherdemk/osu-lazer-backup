@@ -5,9 +5,9 @@ A very simple app to back up your beatmaps into a single JSON file and then down
 ## What does it do
 It looks `client.realm` file from your installation and fetches all of your beatmapSetId's from there. Then it writes into a json file. 
 
-In restore, it iterates over provided file and downloads beatmaps using [mino api](https://catboy.best/).
+In restore, it iterates over provided file and downloads beatmaps using the [Hinamizawa.ai mirror](https://hinamizawa.ai/osu/beatmaps/).
 
-I'm not actively checking the status of the mino api. If anything breaks, create an issue.
+The mirror is third-party and may change or rate-limit requests. If anything breaks, create an issue.
 
 ## ScreenShot
 

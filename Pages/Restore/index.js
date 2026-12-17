@@ -4,6 +4,34 @@ document.getElementById("back-to-main").addEventListener("click", function () {
   window.location.href = "../../index.html";
 });
 
+let mirrorCheckInFlight = false;
+
+async function updateMirrorStatus() {
+  if (mirrorCheckInFlight) return;
+  mirrorCheckInFlight = true;
+  const statusEl = document.getElementById("mirror-status");
+  try {
+    const result = await window.restoreAPI.checkMirrorStatus();
+    if (result.connected) {
+      statusEl.innerText = `Connected to mirror (${result.service} ${result.version})`;
+      statusEl.className = "ok-text";
+    } else {
+      statusEl.innerText = `Mirror unavailable: ${result.error}`;
+      statusEl.className = "err-text";
+    }
+  } catch (err) {
+    statusEl.innerText = `Mirror unavailable: ${err.message}`;
+    statusEl.className = "err-text";
+  } finally {
+    mirrorCheckInFlight = false;
+  }
+}
+
+updateMirrorStatus();
+setInterval(updateMirrorStatus, 10000);
+window.addEventListener("online", updateMirrorStatus);
+window.addEventListener("offline", updateMirrorStatus);
+
 async function openJsonFileAndSetData(action) {
   try {
     const filePath = await window.restoreAPI.openFileDialog();
@@ -33,7 +61,7 @@ addClickEvent("save-folder-btn", async function () {
     if (!folderPath) return;
     organizer.setSavePath(folderPath);
   } catch (err) {
-    alert(err);
+    alert(`Failed to open folder dialog: ${err.message}`);
   }
 });
 
@@ -58,7 +86,7 @@ addClickEvent("download-file-btn", async function () {
 
     addDownloadInfo(`Remaining file has been downloaded to ${filePath}`);
   } catch (err) {
-    alert("Failed to save backup data.");
+    alert(`Failed to save remaining data: ${err.message}`);
   }
 });
 
@@ -72,7 +100,13 @@ addClickEvent("download-btn", async function () {
   while (i < data.length && organizer.isStarted()) {
     organizer.setCursor(i);
     const id = data[i];
-    const res = await window.restoreAPI.downloadBeatmapset(id, savePath);
+    let res;
+    try {
+      res = await window.restoreAPI.downloadBeatmapset(id, savePath);
+    } catch (err) {
+      organizer.stop(`Failed to download beatmapset ${id}: ${err.message}`);
+      break;
+    }
     const success = await handleApiResponse(res, id, i, totalNum);
     if (success) {
       i += 1;
@@ -81,7 +115,7 @@ addClickEvent("download-btn", async function () {
   }
   if (i == data.length) {
     organizer.stop("Completed", false);
-  } else if (!organizer.isStarted()) {
+  } else if (organizer.isStarted()) {
     organizer.stop("Cancelled.");
   }
 });
@@ -97,6 +131,7 @@ async function handleApiResponse(response, id, index, totalData) {
 
     case 404:
       addDownloadInfo(`Skipping id ${id}. No beatmapset found.`, true);
+      await sleep(1);
       return true;
 
     case 429:
@@ -119,8 +154,9 @@ async function handleApiResponse(response, id, index, totalData) {
 
     default:
       organizer.stop(
-        "Unable to reach the server. Save your remaining beatmaps and try again later.",
+        `Failed to download beatmapset ${id}: ${response.error || "unknown error"}. Save your remaining beatmaps and try again later.`,
       );
+      updateMirrorStatus();
       return false;
   }
 }

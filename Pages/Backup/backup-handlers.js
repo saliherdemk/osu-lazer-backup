@@ -36,7 +36,7 @@ function registerBackupHandlers() {
       await fs.promises.rm(appDir, { recursive: true, force: true });
       return { data: beatmapIds };
     } catch (err) {
-      return { error: "Failed to read the Realm file." + err };
+      return { error: `Failed to read the Realm file: ${err.message}` };
     }
   });
 
@@ -50,7 +50,7 @@ function registerBackupHandlers() {
       await fs.promises.writeFile(filePath, content, "utf8");
       return { success: true };
     } catch (error) {
-      throw new Error("Failed to save the file.");
+      throw new Error(`Failed to save file: ${error.message}`);
     }
   });
 

@@ -83,6 +83,56 @@ p {
   color: #dc3545;
 }
 
+.ok-text {
+  color: #28a745;
+}
+
+#mirror-status {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 0.75rem;
+  color: #a0aec0;
+  font-size: 0.85rem;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+#mirror-status::before {
+  content: "";
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #718096;
+}
+
+#mirror-status.ok-text {
+  color: #28a745;
+}
+
+#mirror-status.err-text {
+  color: #dc3545;
+}
+
+#mirror-status.ok-text::before,
+#mirror-status.err-text::before {
+  background-color: currentColor;
+  animation: led-pulse 2.2s ease-in-out infinite;
+}
+
+@keyframes led-pulse {
+  0%,
+  100% {
+    opacity: 1;
+    box-shadow: 0 0 6px 0 currentColor;
+  }
+  50% {
+    opacity: 0.4;
+    box-shadow: 0 0 0 0 currentColor;
+  }
+}
+
 .px-50 {
   padding-left: 50px;
   padding-right: 50px;

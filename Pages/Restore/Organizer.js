@@ -71,6 +71,9 @@ class Organizer {
   }
 
   setBackupData(data) {
+    if (!Array.isArray(data)) {
+      throw new Error("Backup file must contain a JSON array of beatmap IDs.");
+    }
     this.backupData = [...new Set(data.filter((item) => item >= 0))];
     this.setBtnDisabled("save-folder-btn", false);
 
@@ -79,6 +82,9 @@ class Organizer {
   }
 
   setSkipData(data) {
+    if (!Array.isArray(data)) {
+      throw new Error("Skip file must contain a JSON array of beatmap IDs.");
+    }
     this.skipData = [...new Set(data.filter((item) => item >= 0))];
     document.getElementById("skip-label").innerText =
       `Found ${this.skipData.length} beatmapIds`;
